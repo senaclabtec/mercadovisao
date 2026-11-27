@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fffdf8">
+  <meta name="description" content="Mercado Visão — apoio visual à conferência de produtos e estoque.">
+  <title>Mercado Visão — Análise de produtos</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#inicio" aria-label="Mercado Visão, início">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M13 9h-2a3 3 0 0 0-3 3v3m27-6h2a3 3 0 0 1 3 3v3M8 33v3a3 3 0 0 0 3 3h2m24-6v3a3 3 0 0 1-3 3h-2"/><path d="M17 24a7 7 0 1 0 14 0 7 7 0 0 0-14 0Z"/><path d="M12 24h3m18 0h3M24 12v3m0 18v3"/></svg></span>
+      <span class="brand-name">mercado <b>visão</b></span>
+    </a>
+    <div class="top-pill"><span>✦</span> Inteligência para o seu estoque</div>
+  </header>
+
+  <main id="inicio">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> SEU ASSISTENTE DE ESTOQUE</p>
+        <h1>Uma visão mais<br><em>inteligente</em> de cada<br>produto.</h1>
+        <p class="hero-text">Use a câmera ou uma foto para apoiar a conferência de quantidade, validade, condições da embalagem e informações calóricas.</p>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-halo"></div><span class="art-label label-top">✦ Análise visual</span>
+        <div class="art-scan"><svg viewBox="0 0 100 100"><path d="M27 15h-4a8 8 0 0 0-8 8v4m62-12h4a8 8 0 0 1 8 8v4M15 73v4a8 8 0 0 0 8 8h4m50-12v4a8 8 0 0 1-8 8h-4"/><path d="M33 50a17 17 0 1 0 34 0 17 17 0 0 0-34 0Z"/><circle cx="50" cy="50" r="4"/></svg></div>
+        <span class="art-label label-bottom">✓ Conferência simples</span>
+      </div>
+    </section>
+
+    <section class="tools-section" aria-labelledby="tools-title">
+      <div class="section-heading"><div><p class="eyebrow">FERRAMENTAS</p><h2 id="tools-title">O que deseja analisar?</h2></div><p>Selecione uma ferramenta para começar</p></div>
+      <div class="tool-grid">
+        <button class="tool-card card-blue" data-mode="quantity"><span class="tool-icon">▦</span><span class="tool-content"><strong>Quantidade Produto</strong><small>Conte objetos reconhecidos na imagem.</small></span><span class="arrow">↗</span></button>
+        <button class="tool-card card-yellow" data-mode="expiry"><span class="tool-icon">◷</span><span class="tool-content"><strong>Validade Produto</strong><small>Leia e confira uma data de validade visível.</small></span><span class="arrow">↗</span></button>
+        <button class="tool-card card-red" data-mode="condition"><span class="tool-icon">◇</span><span class="tool-content"><strong>Estado produto</strong><small>Inspecione a embalagem visualmente.</small></span><span class="arrow">↗</span></button>
+        <button class="tool-card card-green" data-mode="calories"><span class="tool-icon">♨</span><span class="tool-content"><strong>Calorias produto</strong><small>Consulte uma estimativa para alimentos identificados.</small></span><span class="arrow">↗</span></button>
+      </div>
+    </section>
+
+    <section id="scanner" class="scanner hidden" aria-labelledby="scanner-title">
+      <div class="scanner-head"><div><p class="eyebrow">MODO DE CONFERÊNCIA</p><h2 id="scanner-title">Scanner</h2></div><button class="icon-button" id="close-scanner" aria-label="Voltar ao início">✕</button></div>
+      <p id="mode-description" class="mode-description"></p>
+      <div class="scanner-layout">
+        <div class="camera-panel">
+          <div class="video-stage" id="video-stage">
+            <video id="camera" autoplay playsinline muted></video>
+            <canvas id="capture-canvas" hidden></canvas>
+            <img id="photo-preview" alt="Foto capturada para análise" hidden>
+            <div class="scan-frame" aria-hidden="true"><i></i><i></i><i></i><i></i><span></span></div>
+            <div class="camera-placeholder" id="camera-placeholder"><span class="placeholder-icon">◉</span><strong>Câmera desligada</strong><small>Toque em “Ativar câmera” para iniciar</small></div>
+            <div class="live-badge" id="live-badge"><span></span> AO VIVO</div>
+            <div class="scan-result" id="scan-result"><small>ÚLTIMA LEITURA</small><strong id="scan-result-text">Aguardando código</strong></div>
+          </div>
+          <div class="camera-controls">
+            <button class="button button-primary" id="start-camera">◉ Ativar câmera</button>
+            <button class="button button-light" id="capture-photo" disabled>◉ Capturar foto</button>
+            <button class="button button-light" id="switch-camera" disabled>↻ Trocar câmera</button>
+          </div>
+          <div class="camera-status" id="camera-status" role="status">A câmera só é acessada após você tocar no botão acima.</div>
+          <label class="upload-link">Ou escolha uma foto <input id="photo-input" type="file" accept="image/*" capture="environment"></label>
+        </div>
+        <aside class="analysis-panel">
+          <div class="analysis-title"><span class="mini-mark">✦</span><div><small>RESULTADO DA CONFERÊNCIA</small><h3 id="result-heading">Pronto para começar</h3></div></div>
+          <div id="analysis-output" class="analysis-output"><p>Ative a câmera ou selecione uma foto. O app processa a leitura no seu navegador e não envia imagens para um servidor.</p></div>
+          <div class="analysis-controls" id="analysis-controls"></div>
+          <p class="privacy-note">Com seu consentimento, a foto é enviada pelo serviço configurado ao Google Gemini para análise. No nível gratuito, o conteúdo pode ser usado para melhoria dos produtos do Google. Confirme sempre o produto, a data e as condições fisicamente.</p>
+        </aside>
+      </div>
+    </section>
+  </main>
+  <footer>© Mercado Visão · Apoio à conferência de produtos <span>Decisões de estoque exigem verificação humana.</span></footer>
+  <script src="api-config.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>

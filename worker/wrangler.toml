@@ -1,0 +1,11 @@
+name = "mercado-visao-ai"
+main = "src/index.js"
+compatibility_date = "2026-11-27"
+
+# Troque pelo origin do GitHub Pages, sem caminho de repositório.
+# Exemplo: https://seu-usuario.github.io
+[vars]
+FRONTEND_ORIGIN = "https://senaclabtec.github.io"
+GEMINI_MODEL = "gemini-3-flash-preview"
+
+# Configure GEMINI_API_KEY como secret no Cloudflare, nunca neste arquivo.
