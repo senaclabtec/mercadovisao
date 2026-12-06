@@ -43,7 +43,7 @@
     const aiConsent=document.createElement('label'); aiConsent.className='ai-consent'; aiConsent.innerHTML='<input type="checkbox" id="ai-consent"><span>Entendo que esta foto será enviada ao serviço de IA configurado para análise.</span>'; $('#analysis-controls').append(aiConsent);
     const aiButton=document.createElement('button'); aiButton.className='button ai-button'; aiButton.id='analyze-with-ai'; aiButton.textContent='✦ Analisar foto com IA'; aiButton.disabled=true; aiButton.addEventListener('click',analyzeWithAI); $('#analysis-controls').append(aiButton);
     $('#ai-consent').addEventListener('change',e=>{aiButton.disabled=!e.target.checked});
-    const aiNote=document.createElement('p'); aiNote.className='ai-explainer'; aiNote.textContent='A análise é estimativa, pode errar e não substitui conferência humana. No nível gratuito do Gemini, imagens e prompts podem ser usados para melhoria dos produtos do Google.'; $('#analysis-controls').append(aiNote);
+    const aiNote=document.createElement('p'); aiNote.className='ai-explainer'; aiNote.textContent='A análise é uma estimativa e pode errar; não substitui a conferência humana. Com seu consentimento, a imagem é enviada ao serviço OpenAI configurado no Cloudflare Worker. Consulte as políticas da OpenAI sobre o tratamento de dados.'; $('#analysis-controls').append(aiNote);
   }
   function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
   function compressImageElement(element, width, height) {
