@@ -1,67 +1,48 @@
-# Mercado Visão: site estático + análise por IA
+# Mercado Visão — OpenAI GPT-6 Luna
 
-Esta pasta contém a versão do site para GitHub Pages e o código do serviço de IA para Cloudflare Workers:
+O site publicado no GitHub Pages envia a imagem ao Cloudflare Worker pela rota `/analyze`. O Worker chama a API da OpenAI usando `gpt-6-luna`, que aceita imagens e texto e devolve a análise em JSON. O endereço configurado em `api-config.js` permanece igual.
 
-- Site: `index.html`, `styles.css`, `app.js`, `api-config.js`.
-- Serviço intermediário: `worker/src/index.js`, `worker/wrangler.toml`.
+## Atualizar o Worker
 
-O app tira ou recebe uma foto, reduz a imagem no navegador e só a envia depois que a pessoa marca o consentimento e toca 
-em **Analisar foto com IA**. A análise é feita pelo Gemini. O vídeo ao vivo não é transmitido continuamente.
+1. Copie `worker/src/index.js` e `worker/wrangler.toml` desta pasta para os mesmos caminhos no seu projeto local.
+2. No `worker/wrangler.toml`, preserve o seu valor real de `FRONTEND_ORIGIN` (origem exata do GitHub Pages, sem caminho, por exemplo `https://seu-usuario.github.io`). O modelo deve estar assim:
 
-## Publicar o serviço de IA (Cloudflare Worker)
-
-1. Crie uma chave da Gemini API no [Google AI Studio](https://aistudio.google.com/app/apikey). Não a coloque em `app.js`, `api-config.js`, 
-no repositório ou no GitHub.
-2. Crie uma conta Cloudflare e instale Node.js se ainda não estiver instalado.
-3. Edite `worker/wrangler.toml`: troque `https://SEU-USUARIO.github.io` pela **origem** que o site usará. Para o GitHub Pages de projeto, 
-use `https://SEU-USUARIO.github.io` (sem `/nome-do-repositorio`). Se usar domínio próprio, coloque a origem desse domínio, como `https://estoque.exemplo.com`.
-4. No terminal, a partir desta pasta, execute:
-
-   ```powershell
-   cd worker
-   npx wrangler login
-   npx wrangler secret put GEMINI_API_KEY
-   npx wrangler deploy
+   ```toml
+   OPENAI_MODEL = "gpt-6-luna"
    ```
 
-   O comando `secret put` pedirá a chave de forma interativa e a guardará como segredo do Worker. O endpoint resultante será parecido 
-   com `https://mercado-visao-ai.seu-subdominio.workers.dev/analyze`.
-5. Volte à pasta principal e cole o endpoint completo em `api-config.js`:
+   Não coloque a chave da API no TOML, no código do site ou no GitHub.
 
-   ```js
-   window.MERCADO_VISAO_API_URL = "https://mercado-visao-ai.seu-subdominio.workers.dev/analyze";
-   ```
+## Guardar a chave com segurança no Cloudflare
 
-## Publicar no GitHub Pages
+Crie uma API key no painel da OpenAI e, no PowerShell, abra a pasta `worker` do projeto. Exemplo:
 
-1. Crie um repositório no GitHub e coloque nele o conteúdo desta pasta (incluindo `index.html` na raiz do repositório).
-2. No repositório, abra **Settings → Pages** e selecione **Deploy from a branch**, branch `main` e pasta `/ (root)`.
-3. Aguarde o GitHub publicar e abra a URL indicada. O HTTPS é necessário para a câmera; o GitHub Pages fornece HTTPS.
-4. Confirme que o `FRONTEND_ORIGIN` em `worker/wrangler.toml` é exatamente a origem exibida no endereço do site. Se alterar esse valor depois, 
-rode `npx wrangler deploy` de novo.
+```powershell
+cd "C:\Users\m\Desktop\PROJETO_MERCADO_VISAO_IA\worker"
+```
 
-## O que cada análise retorna
+Cadastre a chave como Secret:
 
-- **Quantidade:** estima as unidades separadas e visíveis; não conta com segurança unidades escondidas ou sobrepostas.
-- **Validade:** tenta ler uma data de validade na foto e comparar com a data de hoje. Pode confundir validade com fabricação/lote.
-- **Estado:** descreve possíveis danos visíveis; não determina se o produto está próprio para consumo.
-- **Calorias:** classifica o alimento e gera uma estimativa por 100 g. Não substitui rótulo nem base nutricional.
+```powershell
+npx wrangler secret put OPENAI_API_KEY
+```
 
-A IA pode errar. Use o resultado como apoio e confirme fisicamente antes de tomar decisões de estoque.
+Cole a chave quando o terminal solicitar. Ela não aparecerá enquanto você digita. Não a envie no chat nem a salve em arquivo do repositório.
 
-## Privacidade, limites e segurança
+Se ainda houver secrets de outros provedores (por exemplo `GROQ_API_KEY` ou `GEMINI_API_KEY`), o Worker atualizado não os usa. Você pode removê-los no painel Cloudflare em **Workers & Pages → mercado-visao-ai → Settings → Variables and Secrets**, depois de confirmar que a integração OpenAI está funcionando.
 
-Ao consentir e analisar, a foto sai do dispositivo, passa pelo Worker e é enviada à API do Gemini. A conta gratuita do Gemini tem limites que podem mudar; 
-o Google informa que dados enviados no nível gratuito podem ser usados para melhorar seus produtos. 
-Consulte [preços e uso de dados da Gemini API](https://ai.google.dev/gemini-api/docs/pricing). 
-Não envie informações pessoais ou imagens confidenciais nesse nível. Se precisar de outra configuração de uso de dados, 
-revise as condições do nível pago antes de habilitá-lo.
+## Publicar e testar
 
-A chave fica no segredo do Cloudflare Worker; o código do site contém apenas a URL pública do Worker. O endpoint é público e o 
-CORS limita origens de navegador, mas CORS não autentica visitantes nem impede chamadas diretas por scripts. Para um site público com uso amplo, 
-configure controles de abuso/limite de chamadas no Cloudflare e limites de uso no projeto Gemini. O plano gratuito do Workers informa até 100 mil 
-requisições diárias, mas isso não amplia a cota gratuita do Gemini nem garante disponibilidade do modelo.
+Na pasta `worker`, execute:
 
-Documentação: [Gemini: compreensão de imagens](https://ai.google.dev/gemini-api/docs/image-understanding), 
-[Cloudflare: secrets](https://developers.cloudflare.com/workers/configuration/secrets/), 
-[Cloudflare: limites dos Workers](https://developers.cloudflare.com/workers/platform/limits/).
+```powershell
+npx wrangler deploy
+```
+
+O endpoint continua sendo o mesmo (`https://mercado-visao-ai.mercadovisao.workers.dev/analyze`, se esse for o endereço atual). Não é necessário mudar `api-config.js` nem republicar o site do GitHub Pages apenas por trocar o provedor. Abra o site, permita o uso da câmera, capture uma imagem, marque o consentimento e toque em **Analisar foto com IA**.
+
+## Custos e limites
+
+GPT-6 Luna é cobrado por uso da API; a assinatura ChatGPT Plus não cobre esse consumo. Consulte o painel **Billing** e **Usage limits** da organização OpenAI usada pela chave. No painel visto anteriormente, o recarregamento automático estava ligado; em **Manage auto-reload**, desligue-o se não quiser recargas automáticas. Defina também um limite de gastos compatível com seu orçamento. O preço pode mudar; consulte a [página oficial do modelo e preços](https://developers.openai.com/api/docs/models/gpt-6-luna).
+
+As análises visuais são estimativas. Confira quantidade e validade manualmente e não use a avaliação de imagem como garantia de segurança alimentar.

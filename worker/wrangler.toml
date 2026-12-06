@@ -5,7 +5,7 @@ compatibility_date = "2026-11-27"
 # Troque pelo origin do GitHub Pages, sem caminho de repositório.
 # Exemplo: https://seu-usuario.github.io
 [vars]
-FRONTEND_ORIGIN = "https://senaclabtec.github.io"
-GEMINI_MODEL = "gemini-3-flash-preview"
+FRONTEND_ORIGIN = "https://SEU-USUARIO.github.io"
+OPENAI_MODEL = "gpt-6-luna"
 
-# Configure GEMINI_API_KEY como secret no Cloudflare, nunca neste arquivo.
+# Configure OPENAI_API_KEY como secret no Cloudflare, nunca neste arquivo.

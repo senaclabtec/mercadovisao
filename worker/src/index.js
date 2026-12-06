@@ -45,7 +45,7 @@ export default {
       "Vary": "Origin",
     }});
     if (request.method !== "POST") return json({ error: "Use POST para analisar uma foto." }, 405, origin);
-    if (!env.GEMINI_API_KEY) return json({ error: "O Worker ainda não tem a secret GEMINI_API_KEY configurada." }, 503, origin);
+    if (!env.OPENAI_API_KEY) return json({ error: "O Worker ainda não tem a secret OPENAI_API_KEY configurada." }, 503, origin);
 
     let input;
     try { input = await request.json(); }
@@ -57,18 +57,20 @@ export default {
     const base64 = match[2].replace(/\s/g, "");
     if (base64.length > MAX_IMAGE_BASE64_CHARS) return json({ error: "Imagem muito grande. Escolha uma foto menor." }, 413, origin);
 
-    const model = env.GEMINI_MODEL || "gemini-3-flash-preview";
+    const model = env.OPENAI_MODEL || "gpt-6-luna";
     let upstream;
     try {
-      upstream = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`, {
+      upstream = await fetch("https://api.openai.com/v1/responses", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${env.OPENAI_API_KEY}` },
         body: JSON.stringify({
-          contents: [{ parts: [
-            { text: promptFor(input.mode, input) },
-            { inline_data: { mime_type: match[1], data: base64 } },
+          model,
+          input: [{ role: "user", content: [
+            { type: "input_text", text: promptFor(input.mode, input) },
+            { type: "input_image", image_url: input.image, detail: "auto" },
           ] }],
-          generationConfig: { responseMimeType: "application/json", temperature: 0.2, maxOutputTokens: 700 },
+          text: { format: { type: "json_object" } },
+          max_output_tokens: 700,
         }),
       });
     } catch {
@@ -78,9 +80,19 @@ export default {
     const payload = await upstream.json().catch(() => ({}));
     if (!upstream.ok) {
       const status = upstream.status === 429 ? 429 : 502;
-      return json({ error: upstream.status === 429 ? "Limite gratuito da IA atingido. Tente novamente mais tarde." : "O serviço de IA recusou a solicitação. Confira o modelo e a chave do Worker." }, status, origin);
+      const apiMessage = payload.error?.message || "";
+      const error = upstream.status === 429
+        ? "Limite ou saldo da API OpenAI atingido. Confira Billing e Usage no painel da OpenAI."
+        : upstream.status === 401
+          ? "A chave OPENAI_API_KEY foi recusada. Confira o Secret no Cloudflare."
+          : `A API OpenAI recusou a solicitação. Confira a chave, o modelo e os créditos.${apiMessage ? ` Detalhe: ${apiMessage.slice(0, 180)}` : ""}`;
+      return json({ error }, status, origin);
     }
-    const text = payload.candidates?.[0]?.content?.parts?.map(part => part.text || "").join("") || "";
+    const text = payload.output_text || payload.output
+      ?.flatMap(item => item.content || [])
+      .filter(part => part.type === "output_text")
+      .map(part => part.text || "")
+      .join("") || "";
     try {
       const analysis = JSON.parse(text);
       return json({ analysis, model }, 200, origin);
