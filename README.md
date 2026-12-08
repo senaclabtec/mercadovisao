@@ -1,4 +1,4 @@
-# Mercado Visão — OpenAI GPT-6 Luna
+# Super Mais Aplicativo — OpenAI GPT-6 Luna
 
 O site publicado no GitHub Pages envia a imagem ao Cloudflare Worker pela rota `/analyze`. O Worker chama a API da OpenAI usando `gpt-6-luna`, que aceita imagens e texto e devolve a análise em JSON. O endereço configurado em `api-config.js` permanece igual.
 
